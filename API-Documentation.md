@@ -1,4 +1,4 @@
-Constructing
+# Constructing
 
 In py4godot, constructing Godot objects is straightforward and similar to what you're familiar with in Godot. You can create instances of various Godot classes like Vector3 and Node using their default constructors.
 
@@ -27,7 +27,8 @@ input_instance: Input = Input.get_instance()
 ```
 
 This gives you access to all the input-related methods and properties, just as you would expect in Godot.
-API Differences
+
+# API Differences
 
 While most of the Godot API is directly accessible in py4godot, there are a few differences. Specifically, certain methods from the Node class, such as get_tree, get_window, and get_viewport, are not directly available. Instead, they are provided in a separate utility module. You can import these methods from py4godot.utils.utils.
 
