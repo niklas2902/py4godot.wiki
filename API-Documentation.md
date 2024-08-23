@@ -44,3 +44,14 @@ tree = get_tree(node)          # Retrieves the SceneTree from a Node
 window = get_window(node)      # Retrieves the Window from a Node
 viewport = get_viewport(node)  # Retrieves the Viewport from a Node
 ```
+
+# Accessing python methods
+
+You can access python classes directly by getting the script. In this case, we have a script attached to `node2`. To access its method more easily than calling the method `call`, we can use `get_pyscript()`
+```python
+class node2
+    ...
+    def _process(self, delta):
+        python_class = any_node.get_pyscript() # Returns the python class, if a script is attached, else None
+        python_class.call_any_method()
+```
