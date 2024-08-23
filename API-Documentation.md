@@ -53,5 +53,5 @@ class node2
     ...
     def _process(self, delta):
         python_class = any_node.get_pyscript() # Returns the python class, if a script is attached, else None
-        python_class.call_any_method()
+        python_class.call_any_method() # We can now call the method of the script
 ```
