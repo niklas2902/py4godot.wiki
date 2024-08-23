@@ -49,7 +49,7 @@ viewport = get_viewport(node)  # Retrieves the Viewport from a Node
 
 You can access python classes directly by getting the script. In this case, we have a script attached to `node2`. To access its method more easily than calling the method `call`, we can use `get_pyscript()`
 ```python
-class node2
+class node2(Node3D):
     ...
     def _process(self, delta):
         python_class = any_node.get_pyscript() # Returns the python class, if a script is attached, else None
