@@ -1,10 +1,14 @@
 # Constructing
 
-In py4godot, constructing Godot objects is straightforward and similar to what you're familiar with in Godot. You can create instances of various Godot classes like Vector3 and Node using their default constructors.
+In py4godot, constructing Godot objects is straightforward and similar to what you're familiar with in Godot. You can create instances of various Godot classes like Node using their default constructors.
 
 ```python
-my_vector = Vector3()
 my_node = Node()
+```
+
+This doesn't work for classes in the core package. For example vector has to be instantiated using the static new method
+```
+my_vector = Vector3.new0()
 ```
 
 However, in Godot, you're probably used to having access to multiple constructors for classes like Vector3, allowing you to initialize objects in different ways. Since Python does not natively support multiple constructors for a single class, py4godot provides an alternative through static methods. These methods follow a naming convention (new{number of parameters}) to simulate the behavior of different constructors.
