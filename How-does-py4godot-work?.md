@@ -6,3 +6,4 @@ Over the next few months, I plan to add detailed notes that explain the design a
 **Note: This is a work in progress. Hopefully, over the next few months, you'll see more content published here.**
 
 # gdextension
+You need a json file to get all the classes and their methods, Godot exposes. You can dump it like that: `godot --dump-extension-api`
