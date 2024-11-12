@@ -4,3 +4,5 @@ The goal of this page is to clarify how py4godot works, making it easier for oth
 Over the next few months, I plan to add detailed notes that explain the design and structure of py4godot. Please keep in mind that my code is a work in progress. It’s not polished, and you might encounter some messy C++ and Python code along the way. If that doesn’t appeal to you, feel free to skip this page—but if you're curious, I hope this documentation provides a helpful starting point.
 
 **Note: This is a work in progress. Hopefully, over the next few months, you'll see more content published here.**
+
+## gdextension
