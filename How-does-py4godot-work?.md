@@ -54,6 +54,57 @@ cdef class Node3D(py4godot_node.Node):
  cdef object py__visibility_parent
 
  cdef public object visibility_changed
+```
 
+Let's break down, what is happening here. First the imports:
+ings:
+```cython
+cimport py4godot.classes.Node as py4godot_node
+from py4godot.classes.Object cimport *
+from libcpp.memory cimport shared_ptr, allocator
+from py4godot.classes.cpp_bridge cimport Node3D as CPPNode3D 
+from py4godot.classes.core cimport *
+```
+
+First, we import the parent class, as we need to specify that our class will inherit from it. We can probably ignore the Object import you see here, as it isn’t actually used. Next, we import some pointer functionality from C++ so we can work with shared pointers. Later, we’ll see that we maintain a pointer to the equivalent C++ class for our Cython class. Finally, we import some core classes, though they won’t be used in the rest of the code.
+
+
+```cython
+
+cdef class Node3D(py4godot_node.Node):
+
+
+ cdef shared_ptr [CPPNode3D] Node3D_internal_class_ptr
+
+
+ cdef void set_gdowner(self, void* owner)
+```
+
+Here we define our Cython class. As we can see, it holds a pointer to the equivalent C++ class. We also have a method method `set_gdowner`. This is used to set the `shared_ptr` to the correct values. We'll dive later into it.
+
+```cython
+
+ cdef object py__transform
+ cdef object py__global_transform
+ cdef object py__position
+ cdef object py__rotation
+ cdef object py__rotation_degrees
+ cdef object py__quaternion
+ cdef object py__basis
+ cdef object py__scale
+ cdef object py__rotation_edit_mode
+ cdef object py__rotation_order
+ cdef object py__top_level
+ cdef object py__global_position
+ cdef object py__global_basis
+ cdef object py__global_rotation
+ cdef object py__global_rotation_degrees
+ cdef object py__visible
+ cdef object py__visibility_parent
+
+ cdef public object visibility_changed
 
 ```
+
+Finally, the `py__` values, you see, are the properties of this class. As I'm managing memory in Python, I need some mechanism, when classes would be deleted by Python garbage collection. To make this feasible, I store them in the class and let python take care of it.
+The last `cdef public object visibility_changed`, you see here is actually a Signal, which the user can use when scripting. Unfortunately I couldn't specify the type here, as it would have lead to a cyclic import. We'll dive later into signals
