@@ -111,3 +111,75 @@ Finally, the `py__` values, you see, are the properties of this class. As I'm ma
 The last `cdef public object visibility_changed`, you see here is actually a Signal, which the user can use when scripting. Unfortunately I couldn't specify the type here, as it would have lead to a cyclic import. We'll dive later into signals
 
 ## pyx class files
+
+```Cython
+
+cdef class Node3D(py4godot_node.Node):
+  @staticmethod
+  def constructor():
+    cdef Node3D class_ = Node3D.__new__(Node3D)
+    class_.Node3D_internal_class_ptr = construct_Node3D()
+    class_.set_gdowner(class_.Node3D_internal_class_ptr.get().get_godot_owner())
+    return class_
+  @staticmethod
+  def new():
+    cdef Node3D class_ = Node3D.__new__(Node3D)
+    class_.Node3D_internal_class_ptr = construct_Node3D()
+    class_.set_gdowner(class_.Node3D_internal_class_ptr.get().get_godot_owner())
+    return class_
+  def __init__(self):
+    if py_utils.shouldCreateObject:
+      self.Node3D_internal_class_ptr = construct_Node3D()
+      self.set_gdowner(self.Node3D_internal_class_ptr.get().get_godot_owner())
+
+
+
+  def __cinit__(self):
+    self.Node3D_internal_class_ptr = make_shared[CPPNode3D]()
+    self.already_deallocated = False
+    self.Node_internal_class_ptr = make_shared[CPPNode]()
+    self.Object_internal_class_ptr = make_shared[CPPObject]()
+
+    cdef StringName visibility_changed_name = py_c_string_to_string_name("visibility_changed")
+    self.visibility_changed = BuiltinSignal(self, visibility_changed_name)
+
+  cdef void set_gdowner(self, void* owner):
+    self.Node3D_internal_class_ptr.get().set_gdowner_Node3D(owner)
+    self.Node_internal_class_ptr.get().set_gdowner_Node(owner)
+    self.Object_internal_class_ptr.get().set_gdowner_Object(owner)
+  def __dealloc__(self):
+    pass
+  @staticmethod
+  def cast(Object other):
+    assert other != None # Object to be casted must not be None
+    cdef Node3D cls = Node3D.__new__(Node3D)
+    cls.Node3D_internal_class_ptr = cast_to_Node3D(other.Object_internal_class_ptr.get())
+    cls.set_gdowner(other.Object_internal_class_ptr.get().get_godot_owner())
+    return cls
+
+  @property
+  def transform(self):
+    cdef _ret = self. get_transform()
+    return _ret
+  @transform.setter
+  def transform(self, Transform3D value):
+    self.set_transform(value)
+
+  # More properties...
+
+  def set_transform(self, Transform3D local ):
+    assert(not local is None)
+    self.py__transform = local
+    self.Node3D_internal_class_ptr.get().py_set_transform(local.Transform3D_internal_class_ptr)
+
+  def get_transform(self):
+    cdef Transform3D _ret = Transform3D.__new__(Transform3D)
+    _ret.Transform3D_internal_class_ptr = self.Node3D_internal_class_ptr.get().py_get_transform()
+    _ret.set_gdowner(_ret.Transform3D_internal_class_ptr.get().get_godot_owner())
+
+    self.py__transform = _ret
+    return _ret
+
+  # More methods ...
+
+```
