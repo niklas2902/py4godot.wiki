@@ -113,6 +113,7 @@ The last `cdef public object visibility_changed`, you see here is actually a Sig
 ## pyx class files
 
 ```Cython
+#imports...
 
 cdef class Node3D(py4godot_node.Node):
   @staticmethod
