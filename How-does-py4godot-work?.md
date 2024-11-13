@@ -109,3 +109,5 @@ Here we define our Cython class. As we can see, it holds a pointer to the equiva
 
 Finally, the `py__` values, you see, are the properties of this class. As I'm managing memory in Python, I need some mechanism, when classes would be deleted by Python garbage collection. To make this feasible, I store them in the class and let python take care of it.
 The last `cdef public object visibility_changed`, you see here is actually a Signal, which the user can use when scripting. Unfortunately I couldn't specify the type here, as it would have lead to a cyclic import. We'll dive later into signals
+
+## pyx class files
