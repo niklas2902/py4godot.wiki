@@ -112,6 +112,7 @@ The last `cdef public object visibility_changed`, you see here is actually a Sig
 
 ## pyx class files
 
+Now let's look at our pyx files, where our whole logic actually is. We'll break it down in the next few paragraphs.
 ```Cython
 #imports...
 
