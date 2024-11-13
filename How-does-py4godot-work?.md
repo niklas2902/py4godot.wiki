@@ -6,4 +6,4 @@ Over the next few months, I plan to add detailed notes that explain the design a
 **Note: This is a work in progress. Hopefully, over the next few months, you'll see more content published here.**
 
 # gdextension
-You need a json file to get all the classes and their methods, Godot exposes. You can dump it like that: `godot --dump-extension-api`
+You need a json file to get all the classes and their methods, Godot exposes. You can dump it like that: `godot --dump-extension-api`. We also need a header file which exposes the gdextension functionality. So we can run `godot --dump-gdextension-interface` to obtain it. The resulting header file exposes methods, we can later use for our bindings to godot
