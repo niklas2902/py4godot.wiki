@@ -185,3 +185,41 @@ cdef class Node3D(py4godot_node.Node):
   # More methods ...
 
 ```
+
+First let's look at the various methods of constructing the classes:
+
+```Cython
+#imports...
+
+cdef class Node3D(py4godot_node.Node):
+  @staticmethod
+  def constructor():
+    cdef Node3D class_ = Node3D.__new__(Node3D)
+    class_.Node3D_internal_class_ptr = construct_Node3D()
+    class_.set_gdowner(class_.Node3D_internal_class_ptr.get().get_godot_owner())
+    return class_
+  @staticmethod
+  def new():
+    cdef Node3D class_ = Node3D.__new__(Node3D)
+    class_.Node3D_internal_class_ptr = construct_Node3D()
+    class_.set_gdowner(class_.Node3D_internal_class_ptr.get().get_godot_owner())
+    return class_
+  def __init__(self):
+    if py_utils.shouldCreateObject:
+      self.Node3D_internal_class_ptr = construct_Node3D()
+      self.set_gdowner(self.Node3D_internal_class_ptr.get().get_godot_owner())
+
+
+
+  def __cinit__(self):
+    self.Node3D_internal_class_ptr = make_shared[CPPNode3D]()
+    self.already_deallocated = False
+    self.Node_internal_class_ptr = make_shared[CPPNode]()
+    self.Object_internal_class_ptr = make_shared[CPPObject]()
+
+    cdef StringName visibility_changed_name = py_c_string_to_string_name("visibility_changed")
+    self.visibility_changed = BuiltinSignal(self, visibility_changed_name)
+
+```
+
+`construct`, `new` and `__init__` are all methods for creating an object. The methods `construct` and `new` are mostly historical, and I'm trying to get to `__init__`. But they all share the same functionality: We are creating a pointer to a C++ class and then set all the pointers within the class with it. As I've said: We will later see, how `set_gdowner` works exactly. The `__cinit__` is always called, even when we are using `__new__`. It creates Pointers for the whole inheritance chain of our class. On top of that, with `self.already_deallocated = False`, we set a property, that makes sure, that our class doesn't accidently get deleted twice. Finally we also set our signal `visibility_changed` to create a Signal, the user can later use.
