@@ -257,3 +257,88 @@ In the method `cast`,  C++ method `cast_to_Node3D` to cast our other pointer an
     self.set_transform(value)
 ```
 This is an example of how properties are created in py4godot. Properties are defined using the `@property` annotation, which connects them to their respective setter and getter methods. These methods are specified in the `gdextension-api.json` file.
+
+```cython
+  def set_transform(self, Transform3D local ):
+    assert(not local is None)
+    self.py__transform = local
+    self.Node3D_internal_class_ptr.get().py_set_transform(local.Transform3D_internal_class_ptr)
+
+  def get_transform(self):
+    cdef Transform3D _ret = Transform3D.__new__(Transform3D)
+    _ret.Transform3D_internal_class_ptr = self.Node3D_internal_class_ptr.get().py_get_transform()
+    _ret.set_gdowner(_ret.Transform3D_internal_class_ptr.get().get_godot_owner())
+
+    self.py__transform = _ret
+    return _ret
+```
+Finally, here you can see, how methods are created. In `set_transform` The py__transform is an attribute set in order to use garbage collection from Python. After that, we use our C++ class and call it with the C++ pointer from our argument.
+In the `get_transform`, we first create our empty return value. We fill it then with pointer returned by the `py_get_transform` method of our C++ class. Additionally, we propagate the pointer with `set_godot_owner`. Finally, we set our current value for garbage collection to the value, we just used to set.
+
+# C++ classes
+## Header files
+This is an example of a typical header file for a C++ class in py4godot. These classes can be found in the subfolder `py4godot/cppclasses`.
+Here is `Node3D` as an example class:
+```C++
+#ifndef NODE3D_  
+#define NODE3D_  
+#include "py4godot/cpputils/Wrapper.h"  
+#include "py4godot/cpputils/VariantTypeWrapper.h"  
+#include "py4godot/cppcore/Variant.h"  
+#include "py4godot/cppenums/cppenums.h"  
+#include<memory>  
+  
+  
+#include "py4godot/cppclasses/generated4_core.h"  
+#include "py4godot/cppclasses/Node/Node.h"  
+  
+namespace godot{  
+  
+class LIBRARY_API  Node3D:public Node{  
+   public:  
+    bool already_deleted = false;  
+void   Node3D_py_destroy();  
+  ~Node3D();  
+  
+  static std::shared_ptr<Node3D> constructor();  
+  
+  
+  static Node3D new_static(GDExtensionObjectPtr owner);  
+  void set_gdowner_Node3D(GDExtensionObjectPtr owner);  
+  
+  static std::shared_ptr<Node3D> cast(Wrapper* pwrapper);  
+  
+  
+  
+   void set_transform( Transform3D& local);  
+     void py_set_transform( std::shared_ptr<Transform3D> local);  
+  
+   Transform3D* buffer_Node3D_get_transform;  
+   Transform3D get_transform();  
+     std::shared_ptr<Transform3D> py_get_transform();  
+  
+static std::shared_ptr<Node3D> construct_Node3D(){  
+  return Node3D::constructor();  
+}  
+static std::shared_ptr<Node3D> cast_to_Node3D(Wrapper* pwrapper){  
+  return Node3D::cast(pwrapper);  
+}  
+  
+}
+}
+#endif
+```
+
+Now let's divide it and start with the includes:
+```C++
+#ifndef NODE3D_  
+#define NODE3D_  
+#include "py4godot/cpputils/Wrapper.h"  
+#include "py4godot/cpputils/VariantTypeWrapper.h"  
+#include "py4godot/cppcore/Variant.h"  
+#include "py4godot/cppenums/cppenums.h"  
+#include<memory>  
+  
+  
+#include "py4godot/cppclasses/generated4_core.h"  
+#include "py4godot/cppclasses/Node/Node.h"  
