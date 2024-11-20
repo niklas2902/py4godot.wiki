@@ -22,7 +22,7 @@ In the following the structure of the classes beign generated from the informati
 
 Here is an example for the pxd file, I generate for the bindings:
 
-```
+```cython
 # distutils: language=c++
 cimport py4godot.classes.Node as py4godot_node
 from py4godot.classes.Object cimport *
@@ -66,7 +66,7 @@ cdef class Node3D(py4godot_node.Node):
 
 Let's break down, what is happening here. First the imports:
 
-```
+```cython
 cimport py4godot.classes.Node as py4godot_node
 from py4godot.classes.Object cimport *
 from libcpp.memory cimport shared_ptr, allocator
@@ -76,8 +76,7 @@ from py4godot.classes.core cimport *
 
 First, we import the parent class, as we need to specify that our class will inherit from it. We can probably ignore the Object import you see here, as it isn’t actually used. Next, we import some pointer functionality from C++ so we can work with shared pointers. Later, we’ll see that we maintain a pointer to the equivalent C++ class for our Cython class. Finally, we import some core classes, though they won’t be used in the rest of the code.
 
-```
-
+```cython
 cdef class Node3D(py4godot_node.Node):
 
 
@@ -89,7 +88,7 @@ cdef class Node3D(py4godot_node.Node):
 
 Here we define our Cython class. As we can see, it holds a pointer to the equivalent C++ class. We also have a method method `set_gdowner`. This is used to set the `shared_ptr` to the correct values. We'll dive later into it.
 
-```
+```cython
 
  cdef object py__transform
  cdef object py__global_transform
@@ -119,7 +118,7 @@ The last `cdef public object visibility_changed`, you see here is actually a Sig
 
 Now let's look at our pyx files, where our whole logic actually is. We'll break it down in the next few paragraphs.
 
-```
+```cython
 #imports...
 
 cdef class Node3D(py4godot_node.Node):
@@ -193,7 +192,7 @@ cdef class Node3D(py4godot_node.Node):
 
 First let's look at the various methods of constructing the classes:
 
-```
+```cython
 #imports...
 
 cdef class Node3D(py4godot_node.Node):
@@ -228,7 +227,7 @@ cdef class Node3D(py4godot_node.Node):
 
 `construct`, `new` and `__init__` are all methods for creating an object. The methods `construct` and `new` are mostly historical, and I'm trying to get to `__init__`. But they all share the same functionality: We are creating a pointer to a C++ class and then set all the pointers within the class with it. As I've said: We will later see, how `set_gdowner` works exactly. The `__cinit__` is always called, even when we are using `__new__`. It creates Pointers for the whole inheritance chain of our class. On top of that, with `self.already_deallocated = False`, we set a property, that makes sure, that our class doesn't accidently get deleted twice. Finally we also set our signal `visibility_changed` to create a Signal, the user can later use.
 
-```
+```cython
   cdef void set_gdowner(self, void* owner):
     self.Node3D_internal_class_ptr.get().set_gdowner_Node3D(owner)
     self.Node_internal_class_ptr.get().set_gdowner_Node(owner)
@@ -247,3 +246,14 @@ cdef class Node3D(py4godot_node.Node):
 Next We have the method `set_gdowner`. This sets all class pointers, we can have. This goes up the inheritance chain. You might ask, why we have multiple pointers. This is because we later use these objects to call the methods. But as we have multiple classes, we use the corresponding class to call the method. For example, the class `Object` has the method `get_class`. So we would use the `Object_internal_class_ptr` for this and thus must set it. The method `cast` is used, so that we are able to cast a node to another. In Godot, when getting a return value like `Node` from `get_node` in the `Node` class, we need to cast this object, we get as Node to the correct type, in order to use specific methods, like methods for Node3D. 
 
 In the method `cast`,  C++ method `cast_to_Node3D` to cast our other pointer and then add it to our Node3D object which was created without the pointers being filled.
+
+```python
+  @property
+  def transform(self):
+    cdef _ret = self. get_transform()
+    return _ret
+  @transform.setter
+  def transform(self, Transform3D value):
+    self.set_transform(value)
+```
+This is an example of how properties are created in py4godot. Properties are defined using the `@property` annotation, which connects them to their respective setter and getter methods. These methods are specified in the `gdextension-api.json` file.
