@@ -276,6 +276,7 @@ Finally, here you can see, how methods are created. In `set_transform` The py__t
 In the `get_transform`, we first create our empty return value. We fill it then with pointer returned by the `py_get_transform` method of our C++ class. Additionally, we propagate the pointer with `set_godot_owner`. Finally, we set our current value for garbage collection to the value, we just used to set.
 
 # C++ classes
+The C++ classes contain the logic of the interaction with the gdextension logic. The reason, we use them instead of putting the logic directly into Cython is, because it is much easier to debug like this.
 ## Header files
 This is an example of a typical header file for a C++ class in py4godot. These classes can be found in the subfolder `py4godot/cppclasses`.
 Here is `Node3D` as an example class:
@@ -329,7 +330,7 @@ static std::shared_ptr<Node3D> cast_to_Node3D(Wrapper* pwrapper){
 #endif
 ```
 
-Now let's divide it and start with the includes:
+Now let's dive into the includes:
 ```C++
 #ifndef NODE3D_  
 #define NODE3D_  
@@ -341,4 +342,6 @@ Now let's divide it and start with the includes:
   
   
 #include "py4godot/cppclasses/generated4_core.h"  
-#include "py4godot/cppclasses/Node/Node.h"  
+#include "py4godot/cppclasses/Node/Node.h"
+```
+And actually, there is not very much to it.  We Include classes like `Wrapper`, because they hold our godot pointer (more on this later), `VariantTypeWrapper` for core classes (`Vector3`, `Vector2`, `Array`, etc.) and enums. On top of that, we need memory for `shared_ptr`s we use in godot. On top of that, we include our godot dependencies `generated4_core.h` for the core classes and `Node.h` for the class Node, which `Node3D` inherits from.
