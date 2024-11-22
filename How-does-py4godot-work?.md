@@ -345,3 +345,64 @@ Now let's dive into the includes:
 #include "py4godot/cppclasses/Node/Node.h"
 ```
 And actually, there is not very much to it.  We Include classes like `Wrapper`, because they hold our godot pointer (more on this later), `VariantTypeWrapper` for core classes (`Vector3`, `Vector2`, `Array`, etc.) and enums. On top of that, we need memory for `shared_ptr`s we use in godot. On top of that, we include our godot dependencies `generated4_core.h` for the core classes and `Node.h` for the class Node, which `Node3D` inherits from.
+
+Now let's look at the class itself
+```C++
+namespace godot{  
+  
+class LIBRARY_API  Node3D:public Node{  
+   public:  
+    bool already_deleted = false;  
+void   Node3D_py_destroy();  
+  ~Node3D();  
+  
+  static std::shared_ptr<Node3D> constructor();  
+  
+  
+  static Node3D new_static(GDExtensionObjectPtr owner);  
+  void set_gdowner_Node3D(GDExtensionObjectPtr owner);  
+  
+  static std::shared_ptr<Node3D> cast(Wrapper* pwrapper);  
+  
+  
+  
+   void set_transform( Transform3D& local);  
+     void py_set_transform( std::shared_ptr<Transform3D> local);  
+  
+   Transform3D* buffer_Node3D_get_transform;  
+   Transform3D get_transform();  
+     std::shared_ptr<Transform3D> py_get_transform();  
+  
+static std::shared_ptr<Node3D> construct_Node3D(){  
+  return Node3D::constructor();  
+}  
+static std::shared_ptr<Node3D> cast_to_Node3D(Wrapper* pwrapper){  
+  return Node3D::cast(pwrapper);  
+}  
+  
+}
+}
+#endif
+```
+And just for your interest, here is the macro `LIBRARY_API` in the `macros.h`:
+```C++
+#ifdef _WIN32  
+#    ifdef LIBRARY_EXPORTS  
+#        define LIBRARY_API __declspec(dllexport)  
+#        define FUNCTIONS_API  extern "C" /*__declspec(dllexport)*/  
+#    else  
+#        define LIBRARY_API __declspec(dllimport)  
+#        define FUNCTIONS_API extern "C" /*__declspec(dllimport)*/  
+#    endif  
+#else  
+#    ifdef LIBRARY_EXPORTS  
+#        define LIBRARY_API __attribute__((visibility("default")))  
+#        define FUNCTIONS_API  extern "C" /*__declspec(dllexport)*/  
+#    else  
+#        define LIBRARY_API  
+#        define FUNCTIONS_API extern "C" /*__declspec(dllimport)*/  
+#    endif  
+#endif
+```
+So as we can see, the LIBRARY_EXPORTS is nothing spactacular. Just some library export stuff for windows and other platforms.
+An then let's have a look at the class Node3D. We have a `constructor` for creating a new `Node3D` `new_static` is for creating our `Node3D` from a pointer. We have the `cast`, which we also use in the Cython equivalent to cast to another type. We have our methods `set_transform` and `py_set_transform`. `py_set_transform` is just our interface we use from Python, to make connecting to C++ a little easier. `set_transform` has the logic. The same is for `get_transform` and `py_get_transform`. Finally, we have `construct_Node3D` and `cast_to_Node3D` which are just some helper methods we can use instead of using the class. Which makes using the methods in Python a bit simpler.
