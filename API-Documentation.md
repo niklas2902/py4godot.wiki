@@ -45,7 +45,7 @@ Here’s an example of how to create a custom signal in Python using a framework
 from py4godot.methods import private
 from py4godot.signals import signal, SignalArg
 from py4godot.classes import gdclass
-from py4godot.classes.Node3D.Node3D import Node3D
+from py4godot.classes.Node3D import Node3D
 
 @gdclass
 class node3d(Node3D):
