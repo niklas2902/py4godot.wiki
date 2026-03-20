@@ -5,8 +5,6 @@ Before writing any Python scripts, you need to install the py4godot plugin into 
 
 - **Recommended method:** Download it directly from the Godot Asset Library — this is the easiest and most reliable way to install and keep it updated.
     
-- **Plugin repository (alternative):** [[github.com/niklas2902/py4godot](https://github.com/niklas2902/py4godot)](https://github.com/niklas2902/py4godot)
-    
 - **Godot version:** 4.x
     
 
