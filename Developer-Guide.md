@@ -161,7 +161,7 @@ class player(Area2D):
 
     def _ready(self):
         # Safe: scene tree is available here
-        self.hud = self.get_node("HUD").get_pyscript()
+        self.hud = self.get_node("HUD")
 ```
 
 A common mistake is calling `get_node()` inside `_init()` — this will fail because the node is not yet in the scene tree.
@@ -251,6 +251,8 @@ self.hit.connect(self._on_hit)
 ---
 
 ## Accessing Python Scripts
+
+**Note: with `4.8-alpha22`, this section is obsolete. You don't need to call `get_pyscript()` anymore. It is called automatically**
 
 Unlike GDScript, where methods are directly callable on nodes, py4godot requires an explicit step to access Python-defined behavior on another node.
 
@@ -355,7 +357,7 @@ node = self.get_node("ChildNode")
 ### Calling Python logic on nodes
 
 ```python
-self.get_node("HUD").get_pyscript().update_score(10)
+self.get_node("HUD").update_score(10)
 ```
 
 ---
@@ -469,7 +471,6 @@ Some issues don't raise exceptions but produce no visible output — check for t
 | ------------------------- | ----------------------------------------- |
 | `Vector3()`               | `Vector3.new0()` or `Vector3.new3(x,y,z)` |
 | Forgetting `@gdclass`     | Add it above every node class             |
-| `node.method()`           | `node.get_pyscript().method()`            |
 | `Input()`                 | `Input.instance()`                        |
 | `get_node()` in `_init()` | Move to `_ready()`                        |
 
@@ -512,6 +513,5 @@ class example(Node):
 | `Input` (global)     | `Input.instance()`                                |
 | `signal hit`         | `hit = signal([])`                                |
 | `emit_signal("hit")` | `self.hit.emit()`                                 |
-| `$Player.method()`   | `self.get_node("Player").get_pyscript().method()` |
 | `@export var speed`  | `speed: float`                                    |
 | `func _ready()`      | `def _ready(self)`                                |
